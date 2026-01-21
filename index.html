@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Share Script - DaFz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Roboto+Mono&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Roboto Mono', monospace;
+      min-height: 100vh;
+      color: #e0e0ff;
+      background: linear-gradient(270deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8b00ff, #ff0000);
+      background-size: 800% 800%;
+      animation: rgbFlow 18s ease infinite;
+      position: relative;
+    }
+    
+    @keyframes rgbFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 1;
+      pointer-events: none;
+    }
+    
+    .container {
+      position: relative;
+      z-index: 10;
+      max-width: 500px;
+      margin: 40px auto;
+      padding: 30px;
+      background: rgba(8, 8, 30, 0.94);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      border: 2px solid #7873f5;
+      box-shadow: 0 0 25px rgba(255, 100, 255, 0.18);
+    }
+    
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      text-align: center;
+      font-size: 2.5rem;
+      background: linear-gradient(90deg, #ff6ec7, #7873f5, #00ffea, #ff3366);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 30px;
+    }
+    
+    label {
+      display: block;
+      margin: 20px 0 8px;
+      font-weight: bold;
+      color: #d0d0ff;
+      font-size: 1rem;
+    }
+    
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      background: rgba(20, 20, 50, 0.85);
+      border: 1px solid #7873f5;
+      border-radius: 8px;
+      color: #fff;
+      font-family: monospace;
+      font-size: 1rem;
+    }
+    
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+    
+    select {
+      cursor: pointer;
+    }
+    
+    select option {
+      background: #141432;
+      color: #fff;
+    }
+    
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 25px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      background: linear-gradient(90deg, #ff3366, #cc33ff, #3366ff);
+      background-size: 200%;
+      animation: btnGlow 5s infinite;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    
+    button:hover {
+      transform: scale(1.02);
+    }
+    
+    button:active {
+      transform: scale(0.98);
+    }
+    
+    @keyframes btnGlow {
+      0% { background-position: 0%; }
+      50% { background-position: 100%; }
+      100% { background-position: 0%; }
+    }
+    
+    #status {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 1rem;
+      display: none;
+    }
+    
+    #status.show {
+      display: block;
+    }
+    
+    .success {
+      background: rgba(0, 220, 80, 0.45);
+      color: #0f0;
+    }
+    
+    .error {
+      background: rgba(220, 0, 0, 0.45);
+      color: #f00;
+    }
+    
+    #channel-link {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 1rem;
+    }
+    
+    #channel-link a {
+      color: #00BFFF;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+<div class="overlay"></div>
+
+<div class="container">
+  <h1>Share Script</h1>
+
+  <form id="myForm">
+    <label for="type">Tipe Konten:</label>
+    <select id="type" name="type" required>
+      <option value="">-- Pilih Tipe --</option>
+      <option value="link">Link / URL</option>
+      <option value="script">Script / Code</option>
+      <option value="file">Info File</option>
+    </select>
+
+    <label for="title">Judul Share:</label>
+    <input type="text" id="title" name="title" placeholder="Masukkan judul..." required>
+
+    <label for="content">Konten / Deskripsi:</label>
+    <textarea id="content" name="content" placeholder="Paste link, code, atau deskripsi di sini..." required></textarea>
+
+    <label for="sender">Nama Pengirim (Opsional):</label>
+    <input type="text" id="sender" name="sender" placeholder="Nama kamu...">
+
+    <button type="submit">KIRIM SCRIPT</button>
+  </form>
+
+  <div id="status"></div>
+  <div id="channel-link"></div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+  
+  var WEBHOOK = "https://discord.com/api/webhooks/1463492509756948513/iwhCR9BiPzhbpLOrNYxw6RscIJVmWgMtDap7-NMp2ut4fd1dSwQIEdt9RbSYYKPZOXVG";
+  var CHANNEL = "https://discord.com/channels/ID_SERVER/ID_CHANNEL";
+  
+  var form = document.getElementById('myForm');
+  var statusDiv = document.getElementById('status');
+  var linkDiv = document.getElementById('channel-link');
+  
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    statusDiv.textContent = "Mengirim...";
+    statusDiv.className = "show";
+    linkDiv.innerHTML = "";
+    
+    var type = document.getElementById('type').value;
+    var title = document.getElementById('title').value.trim();
+    var content = document.getElementById('content').value.trim();
+    var sender = document.getElementById('sender').value.trim() || "Anonim";
+    
+    if (!type || !title || !content) {
+      statusDiv.textContent = "Semua field wajib diisi!";
+      statusDiv.className = "show error";
+      return;
+    }
+    
+    var configs = {
+      link: { emoji: "🔗", name: "Link", color: 3447003 },
+      script: { emoji: "💻", name: "Script", color: 10181046 },
+      file: { emoji: "📁", name: "File Info", color: 15158332 }
+    };
+    
+    var cfg = configs[type];
+    
+    var data = {
+      username: "ShareBot",
+      avatar_url: "https://cdn.discordapp.com/embed/avatars/5.png",
+      embeds: [{
+        author: {
+          name: cfg.emoji + " " + cfg.name + " dari " + sender,
+          icon_url: "https://cdn.discordapp.com/embed/avatars/3.png"
+        },
+        title: title,
+        description: content,
+        color: cfg.color,
+        timestamp: new Date().toISOString(),
+        footer: {
+          text: "Share Script - DaFz"
+        }
+      }]
+    };
+    
+    fetch(WEBHOOK, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    })
+    .then(function(response) {
+      if (response.ok || response.status === 204) {
+        statusDiv.textContent = "✅ Berhasil dikirim ke Discord!";
+        statusDiv.className = "show success";
+        linkDiv.innerHTML = '<a href="' + CHANNEL + '" target="_blank">Lihat di Discord →</a>';
+        
+        document.getElementById('type').value = "";
+        document.getElementById('title').value = "";
+        document.getElementById('content').value = "";
+        document.getElementById('sender').value = "";
+      } else {
+        throw new Error('HTTP ' + response.status);
+      }
+    })
+    .catch(function(error) {
+      statusDiv.textContent = "❌ Gagal mengirim: " + error.message;
+      statusDiv.className = "show error";
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
